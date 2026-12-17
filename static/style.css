@@ -1,0 +1,291 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #eef3f9;
+    color: #263449;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+}
+
+.edit-container {
+    max-width: 650px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.header {
+    background: linear-gradient(135deg, #17365d, #3978bd);
+    color: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+}
+
+.header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #e1edff;
+    font-size: 14px;
+}
+
+.edit-title {
+    background: linear-gradient(135deg, #17365d, #3978bd);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    font-size: 25px;
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.stats-card {
+    background: linear-gradient(135deg, #17365d, #3978bd);
+    color: white;
+    padding: 22px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.10);
+}
+
+.stats-card p {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.stats-card h3 {
+    font-size: 32px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+h2 {
+    display: inline-block;
+    background: #17365d;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.alert-success {
+    background: #e6f6ec;
+    color: #17663a;
+    border: 1px solid #a7dfc0;
+}
+
+.alert-error {
+    background: #fdecec;
+    color: #9b1c1c;
+    border: 1px solid #f5b5b5;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+    color: #17365d;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd7e5;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #3978bd;
+    box-shadow: 0 0 0 3px #3978bd20;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    padding: 13px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    color: white;
+    background: #2465a8;
+}
+
+button:hover {
+    background: #17365d;
+}
+
+.add-button,
+.update-button {
+    margin-top: 18px;
+}
+
+.search-form {
+    display: flex;
+    gap: 12px;
+}
+
+.search-form input {
+    flex: 1;
+}
+
+.search-summary {
+    margin-bottom: 15px;
+    font-size: 14px;
+    color: #475569;
+}
+
+.clear-button {
+    background: #64748b;
+    text-decoration: none;
+    padding: 13px 20px;
+    color: white;
+    border-radius: 8px;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.clear-button:hover {
+    background: #475569;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th {
+    background: #17365d;
+    color: white;
+    padding: 15px 12px;
+    text-align: left;
+    font-size: 14px;
+}
+
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e5eaf1;
+    font-size: 14px;
+}
+
+tr:hover td {
+    background: #f1f6fc;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.edit-btn,
+.delete-btn {
+    display: inline-block;
+    text-decoration: none;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: normal;
+    margin: 2px;
+    border: none;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #2185b5;
+}
+
+.edit-btn:hover {
+    background: #176991;
+}
+
+.delete-btn {
+    background: #d44848;
+}
+
+.delete-btn:hover {
+    background: #b03232;
+}
+
+.back {
+    display: inline-block;
+    margin-left: 10px;
+    color: #2465a8;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.back:hover {
+    text-decoration: underline;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 25px;
+    color: #718096;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 15px 10px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}

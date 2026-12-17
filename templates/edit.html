@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="edit-container">
+
+    <h1 class="edit-title">Edit Student Details</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label for="name">Student Name</label>
+        <input id="name" type="text" name="name" maxlength="100"
+               value="{{ student.name }}" required>
+
+        <label for="roll_no">Roll Number</label>
+        <input id="roll_no" type="text" name="roll_no" maxlength="20"
+               value="{{ student.roll_no }}" required>
+
+        <label for="branch">Branch</label>
+        <input id="branch" type="text" name="branch" maxlength="50"
+               value="{{ student.branch }}" required>
+
+        <label for="email">Email Address</label>
+        <input id="email" type="email" name="email" maxlength="100"
+               value="{{ student.email }}" required>
+
+        <label for="phone">Phone Number</label>
+        <input id="phone" type="tel" name="phone" maxlength="15"
+               value="{{ student.phone }}" required>
+
+        <button type="submit" class="update-button">Update Student</button>
+
+        <a href="{{ url_for('home') }}" class="back">Back to Dashboard</a>
+
+    </form>
+
+</div>
+
+</body>
+</html>
