@@ -4,6 +4,7 @@ A beginner-friendly web application built with **Python**, **Flask**, **MySQL**,
 
 ## Features
 
+- **Admin Login & Logout**: Protects all student data and actions behind an environment-configured admin login.
 - **View All Students**: Displays all registered student records in a clean table along with the total student count.
 - **Add Student**: Add a new student with Name, Roll Number, Branch, Email, and Phone Number (with input validation).
 - **Edit Student**: Update an existing student's details on a dedicated edit page.
@@ -14,13 +15,16 @@ A beginner-friendly web application built with **Python**, **Flask**, **MySQL**,
 
 ```text
 student_management_system/
-├── app.py               # Flask application routes and input validation
+├── app.py               # Flask application routes, auth, and input validation
 ├── db.py                # .env loader and MySQL database connection helper
+├── Procfile             # Production start command for cloud hosting (Render)
+├── schema.sql           # SQL script to create the MySQL database and table
 ├── static/
 │   └── style.css        # Shared CSS styles for all pages
 ├── templates/
 │   ├── index.html       # Main dashboard (Add, Search, View All, Delete)
-│   └── edit.html        # Edit student details page
+│   ├── edit.html        # Edit student details page
+│   └── login.html       # Admin login page
 ├── .env                 # Local database credentials (ignored by Git)
 ├── .env.example         # Template for environment variables
 ├── .gitignore           # Excludes venv, passwords (.env), and cache files
@@ -88,6 +92,8 @@ DB_PASSWORD=your_mysql_password_here
 DB_NAME=student_management
 SECRET_KEY=change-this-to-a-random-secret-key
 FLASK_DEBUG=True
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=choose_a_strong_admin_password
 ```
 
 > **Note:** Never commit your `.env` file to GitHub. It is already listed in `.gitignore`.

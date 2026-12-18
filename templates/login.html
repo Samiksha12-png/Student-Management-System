@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Student Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <h1 class="edit-title">Admin Login</h1>
+    <p class="login-subtitle">Sign in to manage student records.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('login') }}" method="POST">
+        {% if next_url %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <label for="username">Admin Username</label>
+        <input id="username" type="text" name="username"
+               value="{{ username }}" placeholder="Enter admin username"
+               autocomplete="username" required>
+
+        <label for="password">Admin Password</label>
+        <input id="password" type="password" name="password"
+               placeholder="Enter admin password"
+               autocomplete="current-password" required>
+
+        <button type="submit" class="update-button login-button">Log In</button>
+    </form>
+
+</div>
+
+</body>
+</html>

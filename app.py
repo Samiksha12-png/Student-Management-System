@@ -1,7 +1,9 @@
 
+import hmac
 import os
 import re
-from flask import Flask, flash, g, redirect, render_template, request, url_for
+from functools import wraps
+from flask import Flask, flash, g, redirect, render_template, request, session, url_for
 from mysql.connector import Error as MySQLError
 
 from db import get_db_connection, load_env_file
@@ -11,6 +13,8 @@ load_env_file()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 FIELD_LIMITS = {
     "name": ("Student Name", 100),
@@ -65,7 +69,76 @@ def escape_like_pattern(keyword):
     return f"%{escaped}%"
 
 
+def is_safe_next_url(target):
+    """Allow only internal relative redirect paths to prevent open redirects."""
+    return bool(target) and target.startswith("/") and not target.startswith("//")
+
+
+def login_required(view_func):
+    """Require an authenticated admin session for protected routes."""
+    @wraps(view_func)
+    def wrapped_view(*args, **kwargs):
+        if not session.get("is_admin"):
+            if request.path != "/":
+                flash("Please log in as admin to continue.", "error")
+            next_url = request.full_path.rstrip("?") if request.method == "GET" else None
+            if next_url and next_url != "/":
+                return redirect(url_for("login", next=next_url))
+            return redirect(url_for("login"))
+        return view_func(*args, **kwargs)
+    return wrapped_view
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    """Render and process the admin login form."""
+    if session.get("is_admin"):
+        return redirect(url_for("home"))
+
+    next_url = request.args.get("next", "") if request.method == "GET" else request.form.get("next", "")
+    entered_username = ""
+
+    if request.method == "POST":
+        entered_username = request.form.get("username", "").strip()
+        entered_password = request.form.get("password", "")
+
+        expected_username = os.environ.get("ADMIN_USERNAME", "").strip()
+        expected_password = os.environ.get("ADMIN_PASSWORD", "")
+
+        if not expected_username or not expected_password:
+            flash(
+                "Admin login is not configured. Set ADMIN_USERNAME and ADMIN_PASSWORD in your environment.",
+                "error",
+            )
+            return render_template("login.html", username=entered_username, next_url=next_url), 500
+
+        username_ok = hmac.compare_digest(entered_username, expected_username)
+        password_ok = hmac.compare_digest(entered_password, expected_password)
+
+        if username_ok and password_ok:
+            session.clear()
+            session["is_admin"] = True
+            session["admin_username"] = expected_username
+            flash("Logged in successfully!", "success")
+            if is_safe_next_url(next_url):
+                return redirect(next_url)
+            return redirect(url_for("home"))
+
+        flash("Invalid admin username or password.", "error")
+
+    return render_template("login.html", username=entered_username, next_url=next_url)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    """Log out the current admin user."""
+    session.clear()
+    flash("You have been logged out.", "success")
+    return redirect(url_for("login"))
+
+
 @app.route("/")
+@login_required
 def home():
     """Display all students on the dashboard."""
     students = []
@@ -92,6 +165,7 @@ def home():
 
 
 @app.route("/add", methods=["POST"])
+@login_required
 def add_student():
     """Validate and insert a new student record."""
     data, error = validate_student_form(request.form)
@@ -131,6 +205,7 @@ def add_student():
 
 
 @app.route("/edit/<int:id>", methods=["GET", "POST"])
+@login_required
 def edit_student(id):
     """Display the edit form for a student or save updated details."""
     try:
@@ -201,6 +276,7 @@ def edit_student(id):
 
 
 @app.route("/delete/<int:id>", methods=["POST"])
+@login_required
 def delete_student(id):
     """Delete a student record by ID."""
     try:
@@ -226,6 +302,7 @@ def delete_student(id):
 
 
 @app.route("/search")
+@login_required
 def search_student():
     """Search students by name or roll number."""
     keyword = request.args.get("keyword", "").strip()
@@ -266,5 +343,6 @@ def search_student():
 
 
 if __name__ == "__main__":
-    debug_mode = os.environ.get("FLASK_DEBUG", "True").lower() in ("1", "true", "yes")
-    app.run(debug=debug_mode)
+    debug_mode = os.environ.get("FLASK_DEBUG", "False").lower() in ("1", "true", "yes")
+    port = int(os.environ.get("PORT", "5000"))
+    app.run(host="0.0.0.0", port=port, debug=debug_mode)

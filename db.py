@@ -31,16 +31,33 @@ def load_env_file(env_path=None):
             if key:
                 os.environ.setdefault(key, value)
 
+load_env_file()
 
 def get_db_config():
     """Return MySQL connection settings from environment variables."""
-    return {
+    config = {
         "host": os.environ.get("DB_HOST", "localhost"),
         "port": int(os.environ.get("DB_PORT", "3306")),
         "user": os.environ.get("DB_USER", "root"),
         "password": os.environ.get("DB_PASSWORD", ""),
         "database": os.environ.get("DB_NAME", "student_management"),
     }
+
+    ssl_ca = os.environ.get("DB_SSL_CA", "").strip()
+    ssl_verify = os.environ.get("DB_SSL_VERIFY", "").strip().lower() in ("1", "true", "yes")
+
+    if ssl_ca or ssl_verify:
+        # Pure-Python mode avoids OpenSSL handshake mismatches on Linux cloud hosts.
+        config["use_pure"] = True
+        config["ssl_verify_cert"] = True
+        if ssl_ca:
+            ca_path = Path(ssl_ca)
+            if not ca_path.is_absolute():
+                ca_path = BASE_DIR / ca_path
+            config["ssl_ca"] = str(ca_path)
+            config["ssl_verify_identity"] = True
+
+    return config
 
 
 def get_db_connection():

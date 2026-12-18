@@ -9,6 +9,7 @@ ENV/
 .env.*
 !.env.example
 *.pem
+!certs/ca.pem
 *.key
 
 # Python cache and build artifacts
