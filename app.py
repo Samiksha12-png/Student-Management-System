@@ -1,8 +1,8 @@
 
-import hmac
 import os
 import re
-from functools import wraps
+import uuid
+from datetime import timedelta
 from flask import Flask, flash, g, redirect, render_template, request, session, url_for
 from mysql.connector import Error as MySQLError
 
@@ -13,8 +13,13 @@ load_env_file()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
+app.permanent_session_lifetime = timedelta(days=365)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+default_secure_cookie = "True" if os.environ.get("RENDER", "").lower() == "true" else "False"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("SESSION_COOKIE_SECURE", default_secure_cookie).lower() in ("1", "true", "yes")
+)
 
 FIELD_LIMITS = {
     "name": ("Student Name", 100),
@@ -69,85 +74,33 @@ def escape_like_pattern(keyword):
     return f"%{escaped}%"
 
 
-def is_safe_next_url(target):
-    """Allow only internal relative redirect paths to prevent open redirects."""
-    return bool(target) and target.startswith("/") and not target.startswith("//")
-
-
-def login_required(view_func):
-    """Require an authenticated admin session for protected routes."""
-    @wraps(view_func)
-    def wrapped_view(*args, **kwargs):
-        if not session.get("is_admin"):
-            if request.path != "/":
-                flash("Please log in as admin to continue.", "error")
-            next_url = request.full_path.rstrip("?") if request.method == "GET" else None
-            if next_url and next_url != "/":
-                return redirect(url_for("login", next=next_url))
-            return redirect(url_for("login"))
-        return view_func(*args, **kwargs)
-    return wrapped_view
-
-
-@app.route("/login", methods=["GET", "POST"])
-def login():
-    """Render and process the admin login form."""
-    if session.get("is_admin"):
-        return redirect(url_for("home"))
-
-    next_url = request.args.get("next", "") if request.method == "GET" else request.form.get("next", "")
-    entered_username = ""
-
-    if request.method == "POST":
-        entered_username = request.form.get("username", "").strip()
-        entered_password = request.form.get("password", "")
-
-        expected_username = os.environ.get("ADMIN_USERNAME", "").strip()
-        expected_password = os.environ.get("ADMIN_PASSWORD", "")
-
-        if not expected_username or not expected_password:
-            flash(
-                "Admin login is not configured. Set ADMIN_USERNAME and ADMIN_PASSWORD in your environment.",
-                "error",
-            )
-            return render_template("login.html", username=entered_username, next_url=next_url), 500
-
-        username_ok = hmac.compare_digest(entered_username, expected_username)
-        password_ok = hmac.compare_digest(entered_password, expected_password)
-
-        if username_ok and password_ok:
-            session.clear()
-            session["is_admin"] = True
-            session["admin_username"] = expected_username
-            flash("Logged in successfully!", "success")
-            if is_safe_next_url(next_url):
-                return redirect(next_url)
-            return redirect(url_for("home"))
-
-        flash("Invalid admin username or password.", "error")
-
-    return render_template("login.html", username=entered_username, next_url=next_url)
-
-
-@app.route("/logout", methods=["POST"])
-def logout():
-    """Log out the current admin user."""
-    session.clear()
-    flash("You have been logged out.", "success")
-    return redirect(url_for("login"))
+def get_owner_id():
+    """Return this browser's persistent unique owner ID, creating one if needed."""
+    owner_id = session.get("owner_id")
+    if not isinstance(owner_id, str) or len(owner_id) != 32:
+        owner_id = uuid.uuid4().hex
+        session["owner_id"] = owner_id
+    session.permanent = True
+    return owner_id
 
 
 @app.route("/")
-@login_required
 def home():
-    """Display all students on the dashboard."""
+    """Display this browser's students on the dashboard."""
+    owner_id = get_owner_id()
     students = []
     try:
         db = get_db()
         cursor = db.cursor(dictionary=True)
         try:
             cursor.execute(
-                "SELECT id, name, roll_no, branch, email, phone FROM students ORDER BY id ASC"
+                """
+                SELECT id, name, roll_no, branch, email, phone
+                FROM students
+                WHERE owner_id = %s
+                ORDER BY id ASC
+                """,
+                (owner_id,),
             )
             students = cursor.fetchall()
         finally:
@@ -165,9 +118,9 @@ def home():
 
 
 @app.route("/add", methods=["POST"])
-@login_required
 def add_student():
-    """Validate and insert a new student record."""
+    """Validate and insert a new student record for this browser."""
+    owner_id = get_owner_id()
     data, error = validate_student_form(request.form)
     if error:
         flash(error, "error")
@@ -178,12 +131,13 @@ def add_student():
         cursor = db.cursor()
         try:
             query = """
-                INSERT INTO students (name, roll_no, branch, email, phone)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO students (owner_id, name, roll_no, branch, email, phone)
+                VALUES (%s, %s, %s, %s, %s, %s)
             """
             cursor.execute(
                 query,
                 (
+                    owner_id,
                     data["name"],
                     data["roll_no"],
                     data["branch"],
@@ -205,9 +159,9 @@ def add_student():
 
 
 @app.route("/edit/<int:id>", methods=["GET", "POST"])
-@login_required
 def edit_student(id):
-    """Display the edit form for a student or save updated details."""
+    """Display the edit form for this browser's student or save updated details."""
+    owner_id = get_owner_id()
     try:
         db = get_db()
     except MySQLError as err:
@@ -226,7 +180,7 @@ def edit_student(id):
             query = """
                 UPDATE students
                 SET name = %s, roll_no = %s, branch = %s, email = %s, phone = %s
-                WHERE id = %s
+                WHERE id = %s AND owner_id = %s
             """
             cursor.execute(
                 query,
@@ -237,6 +191,7 @@ def edit_student(id):
                     data["email"],
                     data["phone"],
                     id,
+                    owner_id,
                 ),
             )
             if cursor.rowcount == 0:
@@ -258,8 +213,12 @@ def edit_student(id):
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute(
-            "SELECT id, name, roll_no, branch, email, phone FROM students WHERE id = %s",
-            (id,),
+            """
+            SELECT id, name, roll_no, branch, email, phone
+            FROM students
+            WHERE id = %s AND owner_id = %s
+            """,
+            (id, owner_id),
         )
         student = cursor.fetchone()
     except MySQLError as err:
@@ -276,14 +235,17 @@ def edit_student(id):
 
 
 @app.route("/delete/<int:id>", methods=["POST"])
-@login_required
 def delete_student(id):
-    """Delete a student record by ID."""
+    """Delete a student record owned by this browser."""
+    owner_id = get_owner_id()
     try:
         db = get_db()
         cursor = db.cursor()
         try:
-            cursor.execute("DELETE FROM students WHERE id = %s", (id,))
+            cursor.execute(
+                "DELETE FROM students WHERE id = %s AND owner_id = %s",
+                (id, owner_id),
+            )
             if cursor.rowcount == 0:
                 db.rollback()
                 flash("Student not found.", "error")
@@ -302,9 +264,9 @@ def delete_student(id):
 
 
 @app.route("/search")
-@login_required
 def search_student():
-    """Search students by name or roll number."""
+    """Search this browser's students by name or roll number."""
+    owner_id = get_owner_id()
     keyword = request.args.get("keyword", "").strip()
     if not keyword:
         return redirect(url_for("home"))
@@ -319,13 +281,17 @@ def search_student():
             query = """
                 SELECT id, name, roll_no, branch, email, phone
                 FROM students
-                WHERE name LIKE %s ESCAPE '!' OR roll_no LIKE %s ESCAPE '!'
+                WHERE owner_id = %s
+                  AND (name LIKE %s ESCAPE '!' OR roll_no LIKE %s ESCAPE '!')
                 ORDER BY id ASC
             """
-            cursor.execute(query, (pattern, pattern))
+            cursor.execute(query, (owner_id, pattern, pattern))
             students = cursor.fetchall()
 
-            cursor.execute("SELECT COUNT(*) AS total FROM students")
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM students WHERE owner_id = %s",
+                (owner_id,),
+            )
             count_row = cursor.fetchone()
             total_count = count_row["total"] if count_row else len(students)
         finally:

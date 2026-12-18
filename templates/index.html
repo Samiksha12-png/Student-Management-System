@@ -13,16 +13,8 @@
 <div class="container">
 
     <div class="header">
-        <div>
-            <h1>Student Management System</h1>
-            <p>Manage student information easily and efficiently</p>
-        </div>
-        <div class="header-actions">
-            <span class="admin-badge">Admin: {{ session.get('admin_username', 'admin') }}</span>
-            <form action="{{ url_for('logout') }}" method="POST" class="inline-form">
-                <button type="submit" class="logout-btn">Logout</button>
-            </form>
-        </div>
+        <h1>Student Management System</h1>
+        <p>Manage student information easily and efficiently</p>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -99,7 +91,7 @@
 
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Name</th>
                         <th>Roll No.</th>
                         <th>Branch</th>
@@ -113,7 +105,7 @@
 
                     {% for student in students %}
                     <tr>
-                        <td>{{ student.id }}</td>
+                        <td>{{ loop.index }}</td>
                         <td>{{ student.name }}</td>
                         <td>{{ student.roll_no }}</td>
                         <td>{{ student.branch }}</td>

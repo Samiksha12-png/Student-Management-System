@@ -25,25 +25,6 @@ body {
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
 }
 
-.login-container {
-    max-width: 460px;
-    margin: 60px auto;
-    background: white;
-    padding: 30px;
-    border-radius: 14px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-}
-
-.login-subtitle {
-    color: #475569;
-    font-size: 14px;
-    margin-bottom: 16px;
-}
-
-.login-button {
-    width: 100%;
-}
-
 .header {
     background: linear-gradient(135deg, #17365d, #3978bd);
     color: white;
@@ -51,38 +32,6 @@ body {
     border-radius: 14px;
     margin-bottom: 25px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.admin-badge {
-    background: rgba(255, 255, 255, 0.16);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #f8fafc;
-}
-
-.logout-btn {
-    background: #ffffff;
-    color: #17365d;
-    padding: 9px 16px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.logout-btn:hover {
-    background: #e1edff;
 }
 
 .header h1 {
