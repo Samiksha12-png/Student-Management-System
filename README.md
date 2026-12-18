@@ -109,3 +109,7 @@ Open your browser and go to:
 ```text
 http://127.0.0.1:5000
 ```
+
+## 🚀 Live Demo
+
+[Click Here to Open My Project](https://student-management-system-lz3r.onrender.com)
