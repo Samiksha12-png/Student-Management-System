@@ -2,6 +2,10 @@
 
 A beginner-friendly web application built with **Python**, **Flask**, **MySQL**, **HTML**, and **CSS** to manage student records easily from your browser.
 
+## 🚀 Live Demo
+
+[Click Here to Open My Student Management System](https://student-management-system-lz3r.onrender.com)
+
 ## Features
 
 - **Private Per-Browser Records**: Each visitor gets a signed persistent browser cookie (`owner_id`), so they only view, add, search, edit, and delete their own student records without needing a login.
